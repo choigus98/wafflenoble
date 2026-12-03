@@ -233,7 +233,7 @@ async function ChapterView({ params }: Pick<PageProps<'/novels/[novelId]/[chapte
       <RemainingTime charCount={chapter.charCount} />
       <BackToTop targetId="chapter-title" />
       {chapter.contentHtml ? <ChapterBookmark novelId={novel.id} chapterId={chapter.id} position={chapter.position} title={chapter.title} /> : null}
-      {/* 본문 글을 고르면 '출처와 함께 복사' (링크는 길드원이 들어올 수 있는 회차일 때만) */}
+      {/* 본문 글을 고르면 '출처와 함께 복사' (읽기 설정에서 켠 기기만, 링크는 길드원이 들어올 수 있는 회차일 때만) */}
       {chapter.contentHtml ? (
         <QuoteCopy
           title={novel.title}

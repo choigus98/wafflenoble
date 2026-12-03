@@ -96,6 +96,13 @@ export function ReaderSettings({ share }: { share?: { path: string; title: strin
             selected={settings.bg === 'paper' ? 1 : 0}
             onSelect={(index) => update({ bg: index === 1 ? 'paper' : undefined })}
           />
+          {/* 본문 글을 고르면 뜨는 '출처와 함께 복사' 단추 (드래그하며 읽으면 거슬려서 처음엔 꺼짐) */}
+          <Option
+            label="글 고르면 '출처와 함께 복사' 단추"
+            options={['끄기', '켜기']}
+            selected={settings.quote === 'on' ? 1 : 0}
+            onSelect={(index) => update({ quote: index === 1 ? 'on' : undefined })}
+          />
           {/* 글자·간격·정렬·바탕만 처음대로 (화면 모드는 그대로). 이미 기본값이면 눌러도 바뀌는 게 없다고 알려 주되,
               disabled로 막으면 누른 직후 포커스가 사라져서 aria-disabled로 */}
           <div className="flex justify-end">

@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { copyToClipboard } from '@/lib/clipboard';
+import { parseReaderPrefs, quoteCopyOn, readReaderPrefsRaw, subscribeReaderPrefs } from '@/lib/reader-prefs';
 import { quoteText } from '@/lib/share-text';
 
 // 회차 화면 '출처와 함께 복사': 본문 글을 고르면(드래그·길게 눌러 고르기) 고른 곳 바로 아래에 단추가 뜨고,
 // 누르면 고른 글 + 『작품』 N화 「제목」 + 링크를 복사한다 (단톡방에 인용해 붙이기 좋게).
 // 휴대폰은 고른 글 위에 기본 메뉴(복사·공유)가 뜨므로 단추는 아래에, 화면 아래 끝이면 위에.
-// 링크 끝에는 고른 글이 시작하는 문단 순번(#bm-순번, 책갈피와 같은 기준)을 붙여서, 받은 사람이 열면 그 문단으로 가서 잠깐 칠해진다
+// 링크 끝에는 고른 글이 시작하는 문단 순번(#bm-순번, 책갈피와 같은 기준)을 붙여서, 받은 사람이 열면 그 문단으로 가서 잠깐 칠해진다.
+// 드래그하며 읽는 사람에게는 고를 때마다 뜨는 단추가 거슬려서, 읽기 설정('가')에서 직접 켠 기기에서만 띄운다 (처음엔 꺼짐)
 
 const CONTENT_ID = 'chapter-content';
 const BUTTON_HEIGHT = 40;
@@ -42,13 +44,26 @@ function measure(): Spot | null {
 }
 
 export function QuoteCopy({ title, chapterLabel, path }: { title: string; chapterLabel: string; path: string | null }) {
-  const [spot, setSpot] = useState<Spot | null>(null);
+  // 서버에서는 null → 꺼진 채로 그리고, 브라우저에서 저장값을 본다
+  const raw = useSyncExternalStore(subscribeReaderPrefs, readReaderPrefsRaw, () => null);
+  const enabled = quoteCopyOn(parseReaderPrefs(raw));
+  const [measured, setSpot] = useState<Spot | null>(null);
+  // 단추를 고른 채 설정에서 끄면 바로 사라지게
+  const spot = enabled ? measured : null;
   const [toast, setToast] = useState('');
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    },
+    [],
+  );
 
   // 고른 글이 바뀌면 바로, 화면이 움직이면 한 프레임에 한 번 단추 자리를 다시 잰다
   // (고르기는 프레임을 기다리지 않는다 — 프레임이 멈춘 사이에 고르면 단추가 안 뜨는 일이 없게)
   useEffect(() => {
+    if (!enabled) return;
     let frame = 0;
     const measureNow = () => setSpot(measure());
     const onMove = () => {
@@ -66,9 +81,8 @@ export function QuoteCopy({ title, chapterLabel, path }: { title: string; chapte
       document.removeEventListener('selectionchange', measureNow);
       window.removeEventListener('scroll', onMove);
       window.removeEventListener('resize', onMove);
-      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
-  }, []);
+  }, [enabled]);
 
   async function copy() {
     if (!spot) return;

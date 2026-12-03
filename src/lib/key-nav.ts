@@ -17,7 +17,7 @@ export type KeyNavEvent = {
   arrowsOwned: boolean;
   /** 팝오버 · 메뉴가 열려 있음 (읽기 설정 · 목차 · 화면 모드 · 이름 메뉴) */
   popupOpen: boolean;
-  /** 본문 글을 고른 채 (출처와 함께 복사하려는 중) */
+  /** 본문 글을 고른 채 (복사하려는 중일 수 있음) */
   selecting: boolean;
 };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { READER_PREF_KEYS, THEME_COLORS, isDefaultReading, parseReaderPrefs, resetReadingPrefs, themeColorsFor } from '@/lib/reader-prefs';
+import { READER_PREF_KEYS, THEME_COLORS, isDefaultReading, parseReaderPrefs, quoteCopyOn, resetReadingPrefs, themeColorsFor } from '@/lib/reader-prefs';
 
 describe('읽기 설정 저장값', () => {
   it('저장된 JSON을 읽고, 깨졌거나 이상한 값이면 빈 설정', () => {
@@ -25,9 +25,11 @@ describe('첫 화면 스크립트가 옮기는 값', () => {
 });
 
 describe("읽기 설정 '처음대로'", () => {
-  it('글자·간격·글꼴·본문 폭·문단 정렬·바탕은 지우고 화면 모드만 남긴다', () => {
+  it('글자·간격·글꼴·본문 폭·문단 정렬·바탕은 지우고 화면 모드·복사 단추만 남긴다', () => {
     expect(resetReadingPrefs({ theme: 'dark', size: 3, leading: 2, gap: 0, font: 'serif', width: 2, align: 'justify', bg: 'paper' })).toEqual({ theme: 'dark' });
     expect(resetReadingPrefs({ size: 0 })).toEqual({});
+    // 출처와 함께 복사 단추는 글자·간격 설정이 아니라서 그대로
+    expect(resetReadingPrefs({ size: 2, quote: 'on' })).toEqual({ quote: 'on' });
   });
 
   it('이미 기본값이면 누를 게 없음 (보통 값을 적어 둔 것도 기본값)', () => {
@@ -39,5 +41,14 @@ describe("읽기 설정 '처음대로'", () => {
     expect(isDefaultReading({ width: 2 })).toBe(false);
     expect(isDefaultReading({ align: 'justify' })).toBe(false);
     expect(isDefaultReading({ theme: 'light', bg: 'paper' })).toBe(false);
+  });
+});
+
+describe("'출처와 함께 복사' 단추", () => {
+  it('직접 켠 기기에서만 띄운다 (처음엔 꺼짐)', () => {
+    expect(quoteCopyOn({})).toBe(false);
+    expect(quoteCopyOn(parseReaderPrefs('{"size":2}'))).toBe(false);
+    expect(quoteCopyOn(parseReaderPrefs('{"quote":"on"}'))).toBe(true);
+    expect(isDefaultReading({ quote: 'on' })).toBe(true);
   });
 });

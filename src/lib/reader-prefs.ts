@@ -1,4 +1,4 @@
-// 이 기기의 읽기 설정 (글자 크기 · 줄 간격 · 문단 간격 · 글꼴 · 화면 모드 · 본문 폭 · 문단 정렬 · 바탕). localStorage에 두고,
+// 이 기기의 읽기 설정 (글자 크기 · 줄 간격 · 문단 간격 · 글꼴 · 화면 모드 · 본문 폭 · 문단 정렬 · 바탕 · 출처와 함께 복사 단추). localStorage에 두고,
 // 첫 화면을 그리기 전에 app/layout.tsx의 짧은 스크립트가 <html data-*>에 반영한다 (깜빡임 없이).
 // 회차 화면의 '가'(읽기 설정)와 위쪽 바의 화면 모드 단추가 같은 값을 쓴다.
 
@@ -13,6 +13,7 @@ export type ReaderPrefs = {
   gap?: number; // 문단 간격: 0 좁게 · 2 넓게 (없으면 보통)
   align?: 'justify'; // 문단 정렬: 양쪽 맞춤 (없으면 왼쪽)
   bg?: 'paper'; // 바탕: 누런 종이 색 (밝은 화면의 회차 읽기 화면에서만, 없으면 보통)
+  quote?: 'on'; // 본문 글을 고르면 '출처와 함께 복사' 단추 띄우기 (없으면 안 띄움 — 드래그하며 읽을 때 거슬린다는 말이 있어서 기본은 끔)
 };
 
 export const READER_PREFS_KEY = 'wn:reader-settings';
@@ -50,9 +51,17 @@ export function parseReaderPrefs(raw: string | null): ReaderPrefs {
   }
 }
 
-/** 읽기 설정 '처음대로': 글자 크기·줄 간격·문단 간격·글꼴·본문 폭·문단 정렬·바탕을 기본값으로 (화면 모드는 그대로 둔다) */
+/** 읽기 설정 '처음대로': 글자 크기·줄 간격·문단 간격·글꼴·본문 폭·문단 정렬·바탕을 기본값으로 (화면 모드·복사 단추는 그대로 둔다) */
 export function resetReadingPrefs(prefs: ReaderPrefs): ReaderPrefs {
-  return prefs.theme ? { theme: prefs.theme } : {};
+  const kept: ReaderPrefs = {};
+  if (prefs.theme) kept.theme = prefs.theme;
+  if (prefs.quote === 'on') kept.quote = 'on';
+  return kept;
+}
+
+/** 본문 글을 고르면 '출처와 함께 복사' 단추를 띄우는지 (직접 켠 기기에서만) */
+export function quoteCopyOn(prefs: ReaderPrefs): boolean {
+  return prefs.quote === 'on';
 }
 
 /** 글자·간격·정렬·바탕 설정이 모두 기본값인지 ('처음대로'를 눌러도 바뀌는 게 없는지) */
